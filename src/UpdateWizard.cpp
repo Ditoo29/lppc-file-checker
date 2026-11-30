@@ -103,17 +103,9 @@ std::string CloseEuroScope(HANDLE process, DWORD pid) {
     DWORD threadId = 0;
     if (target != nullptr) {
         threadId = GetWindowThreadProcessId(target, nullptr);
-        SendMessageTimeout(target, WM_CLOSE, 0, 0, SMTO_ABORTIFHUNG | SMTO_NORMAL, 2000, nullptr);
-        Log("close: WM_CLOSE sent to window");
     } else {
         Log("close: no window found to close");
     }
-
-    if (WaitForSingleObject(process, 2000) == WAIT_OBJECT_0) {
-        Log("close: euroscope exited after WM_CLOSE");
-        return {};
-    }
-    Log("close: still running after WM_CLOSE");
 
     if (threadId != 0) {
         PostThreadMessage(threadId, WM_QUIT, 0, 0);
