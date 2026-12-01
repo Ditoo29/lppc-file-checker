@@ -25,6 +25,8 @@ constexpr const char* kPluginVersion = "2.0.0";
 constexpr const char* kPluginAuthor = "Dito29";
 constexpr const char* kPluginCopyright = "(c) 2026 Dito29";
 constexpr const char* kPackagesUrl = "https://files.aero-nav.com/LPPC";
+constexpr const char* kRequiredEuroScopeVersion = "3.2.9";
+constexpr const char* kLppcInstallationPageUrl = "https://pinatacolada.github.io/topskylppc/";
 
 std::string Trim(std::string text) {
     const auto isSpace = [](unsigned char ch) { return std::isspace(ch) != 0; };
@@ -36,6 +38,10 @@ std::string Trim(std::string text) {
 std::string ToLower(std::string text) {
     std::transform(text.begin(), text.end(), text.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
     return text;
+}
+
+bool StartsWith(const std::string& text, const std::string& prefix) {
+    return text.size() >= prefix.size() && text.compare(0, prefix.size(), prefix) == 0;
 }
 
 bool ParseLPPCFileCheckerCommand(const char* sCommandLine) {
@@ -137,6 +143,10 @@ void ShowWarningPopup(const std::string& text, const char* caption) {
     MessageBoxA(FindMainWindow(), text.c_str(), caption, MB_OK | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND);
 }
 
+void ShowErrorPopup(const std::string& text, const char* caption) {
+    MessageBoxA(FindMainWindow(), text.c_str(), caption, MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
+}
+
 bool ShowQuestionPopup(const std::string& text, const char* caption) {
     return MessageBoxA(FindMainWindow(), text.c_str(), caption, MB_YESNO | MB_ICONQUESTION | MB_TOPMOST | MB_SETFOREGROUND) == IDYES;
 }
@@ -195,7 +205,30 @@ class LPPCFileCheckerPlugin final : public EuroScopePlugIn::CPlugIn {
         }
     }
 
+    bool CheckEuroScopeVersion() {
+        const std::string version = filechecker::GetEuroScopeExecutableVersion();
+        if (!version.empty() && StartsWith(version, kRequiredEuroScopeVersion)) return true;
+
+        std::ostringstream out;
+        out << "LPPC requires EuroScope " << kRequiredEuroScopeVersion << " to function correctly.\n\n";
+        if (!version.empty()) out << "Detected EuroScope version: " << version << "\n\n";
+        out << "LPPC will not work correctly with another EuroScope version.\n\n";
+        out << "Click OK to open the LPPC installation page.";
+
+        ShowErrorPopup(out.str(), kPluginName);
+        filechecker::OpenUrlInBrowser(kLppcInstallationPageUrl);
+        return false;
+    }
+
     void RunCheck(bool fromCommand) {
+        if (!CheckEuroScopeVersion()) {
+            if (fromCommand) {
+                SendChat("LPPC requires EuroScope " + std::string(kRequiredEuroScopeVersion) +
+                         ". The LPPC installation page has been opened in your browser.");
+            }
+            return;
+        }
+
         const std::string pageText = filechecker::FetchUrl(kPackagesUrl);
         if (pageText.empty()) {
             ShowWarningPopup("Could not verify LPPC files because the package website could not be reached.\n\nPlease check your internet connection and try again.\n\nReference website:\nhttps://files.aero-nav.com/LPPC", kPluginName);

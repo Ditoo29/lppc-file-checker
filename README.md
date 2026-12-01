@@ -5,6 +5,7 @@ Small EuroScope plugin (C++) that verifies LPPC `.ese`/`.sct` filenames against 
 Requirements:
 - Visual Studio (MSVC) with the C++ workload — CMake and Ninja are bundled with it
 - EuroScope SDK in `%APPDATA%\EuroScope\PlugIn` (`EuroScopePlugIn.h` / `EuroScopePlugInDll.lib`)
+- EuroScope 3.2.9 is required for LPPC. The plugin verifies the installed EuroScope version on startup and on every `.lppcversion` command before any file check. If the version is not 3.2.9, an error is shown and the LPPC installation page (https://pinatacolada.github.io/topskylppc/) is opened after you acknowledge it.
 
 Build (production only):
 - Open the `lppc-file-checker` folder in Visual Studio.
