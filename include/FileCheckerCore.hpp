@@ -34,6 +34,7 @@ std::string ExtractArchive(const std::filesystem::path& archiveFile, const std::
 std::string BuildUpdateArchiveBaseName(const PackageMetadata& package);
 std::filesystem::path FindUpdateArchive(const std::filesystem::path& directory, const std::string& baseName);
 void OpenUrlInBrowser(const std::string& url);
+std::string GetEuroScopeExecutableVersion();
 
 struct UpdateHandover {
     std::filesystem::path root;
