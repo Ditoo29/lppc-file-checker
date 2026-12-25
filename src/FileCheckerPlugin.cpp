@@ -26,7 +26,7 @@ constexpr const char* kPluginAuthor = "Dito29";
 constexpr const char* kPluginCopyright = "(c) 2026 Dito29";
 constexpr const char* kPackagesUrl = "https://files.aero-nav.com/LPPC";
 constexpr const char* kRequiredEuroScopeVersion = "3.2.9";
-constexpr const char* kLppcInstallationPageUrl = "https://pinatacolada.github.io/topskylppc/";
+constexpr const char* kLppcInstallationPageUrl = "https://drive.google.com/file/d/1PRMFDCSxO4x_i-bEljbKgbQrOpSXLU4_/view";
 
 std::string Trim(std::string text) {
     const auto isSpace = [](unsigned char ch) { return std::isspace(ch) != 0; };
@@ -213,7 +213,7 @@ class LPPCFileCheckerPlugin final : public EuroScopePlugIn::CPlugIn {
         out << "LPPC requires EuroScope " << kRequiredEuroScopeVersion << " to function correctly.\n\n";
         if (!version.empty()) out << "Detected EuroScope version: " << version << "\n\n";
         out << "LPPC will not work correctly with another EuroScope version.\n\n";
-        out << "Click OK to open the LPPC installation page.";
+        out << "Click OK to open the EuroScope 3.2.9 download page.";
 
         ShowErrorPopup(out.str(), kPluginName);
         filechecker::OpenUrlInBrowser(kLppcInstallationPageUrl);
@@ -224,7 +224,7 @@ class LPPCFileCheckerPlugin final : public EuroScopePlugIn::CPlugIn {
         if (!CheckEuroScopeVersion()) {
             if (fromCommand) {
                 SendChat("LPPC requires EuroScope " + std::string(kRequiredEuroScopeVersion) +
-                         ". The LPPC installation page has been opened in your browser.");
+                         ". The EuroScope 3.2.9 download page has been opened in your browser.");
             }
             return;
         }
