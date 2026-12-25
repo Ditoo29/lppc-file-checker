@@ -7,6 +7,7 @@
 #include <optional>
 #include <regex>
 #include <system_error>
+#include <vector>
 
 #include <windows.h>
 #include <objbase.h>
@@ -435,6 +436,35 @@ std::filesystem::path FindUpdateArchive(const std::filesystem::path& directory, 
 
 void OpenUrlInBrowser(const std::string& url) {
     ShellExecuteW(nullptr, L"open", Utf8ToWide(url).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+}
+
+std::string GetEuroScopeExecutableVersion() {
+    wchar_t modulePath[MAX_PATH]{};
+    const DWORD length = GetModuleFileNameW(nullptr, modulePath, MAX_PATH);
+    if (length == 0 || length >= MAX_PATH) return {};
+
+    const DWORD infoSize = GetFileVersionInfoSizeW(modulePath, nullptr);
+    if (infoSize == 0) return {};
+
+    std::vector<BYTE> versionInfo(static_cast<size_t>(infoSize));
+    if (!GetFileVersionInfoW(modulePath, 0, infoSize, versionInfo.data())) return {};
+
+    VS_FIXEDFILEINFO* fixedInfo = nullptr;
+    UINT fixedInfoSize = 0;
+    if (!VerQueryValueW(versionInfo.data(), L"\\",
+                        reinterpret_cast<LPVOID*>(&fixedInfo), &fixedInfoSize) ||
+        fixedInfo == nullptr || fixedInfoSize == 0) {
+        return {};
+    }
+
+    const DWORD major = HIWORD(fixedInfo->dwFileVersionMS);
+    const DWORD minor = LOWORD(fixedInfo->dwFileVersionMS);
+    const DWORD build = HIWORD(fixedInfo->dwFileVersionLS);
+    const DWORD release = LOWORD(fixedInfo->dwFileVersionLS);
+
+    char buffer[64]{};
+    std::snprintf(buffer, sizeof(buffer), "%u.%u.%u.%u", major, minor, build, release);
+    return buffer;
 }
 
 }  // namespace filechecker

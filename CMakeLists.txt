@@ -47,6 +47,7 @@ target_link_libraries(file_checker_core
         winhttp
         ole32
         shell32
+        version
 )
 
 if(LPPC_FILE_CHECKER_BUILD_DLL)
